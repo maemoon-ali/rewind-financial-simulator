@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rewind - Financial History Investment Simulator</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body class="dark-theme">
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <h1 class="site-title" id="homepageLink" style="cursor: pointer;">Rewind</h1>
+                <div class="header-right">
+                    <div class="user-greeting" id="userGreeting" style="display: none;">
+                        <span>Welcome, <span id="userFirstName"></span>!</span>
+                    </div>
+                    <div class="time-display" id="timeDisplay"></div>
+                    <nav class="main-nav" id="mainNav" style="display: none;">
+                        <button class="nav-tab active" data-tab="learn">Learn</button>
+                        <button class="nav-tab" data-tab="classroom">Classroom</button>
+                    </nav>
+                    <div class="header-buttons" id="headerButtons" style="display: none;">
+                        <button class="btn-logout" id="logoutBtn">Logout</button>
+                        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                            <span class="theme-icon">☀️</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Homepage -->
+        <div class="homepage" id="homepage">
+            <div class="homepage-header">
+                <div class="auth-buttons">
+                    <button class="btn-auth" id="loginBtn">Login</button>
+                    <button class="btn-auth btn-auth-primary" id="signupBtn">Sign Up</button>
+                </div>
+            </div>
+            <div class="homepage-content">
+                <div class="homepage-logo-wrapper">
+                    <img src="rewind-logo1.png" alt="Rewind" class="homepage-logo-image" id="rewindLogoImage" onerror="handleLogoError()">
+                </div>
+                <p class="homepage-subtitle"> </p>
+                <div class="homepage-options">
+                    <div class="homepage-option" data-option="learn">
+                        <h2>Learn</h2>
+                        <p>Experience historical financial crises and learn how markets reacted. Navigate through 9 major financial periods, make investment decisions based on real news headlines, and see how your choices would have played out.</p>
+                    </div>
+                    <div class="homepage-option" data-option="classroom">
+                        <h2>Classroom</h2>
+                        <p>Compete with classmates in real-time stock trading. Build your portfolio with $10,000, trade live stocks, and see how you rank against other students. Perfect for educational competitions!</p>
+                    </div>
+                </div>
+            </div>
+            <div class="homepage-footer">
+                <button class="btn-logout homepage-logout" id="homepageLogoutBtn">Logout</button>
+            </div>
+        </div>
+
+        <!-- Learn Tab Content -->
+        <div class="tab-content" id="learnTab" style="display: none;">
+            <div class="game-container">
+                <div class="portfolio-panel">
+                    <h2>Portfolio</h2>
+                    <div class="portfolio-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">Cash Balance</span>
+                            <span class="summary-value" id="cash">$10,000.00</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Invested Value</span>
+                            <span class="summary-value" id="invested">$0.00</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Total Portfolio Value</span>
+                            <span class="summary-value" id="totalValue">$10,000.00</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Total Gain/Loss</span>
+                            <span class="summary-value" id="gainLoss">$0.00</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Return Percentage</span>
+                            <span class="summary-value" id="returnPercent">0.00%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="holdings-section">
+                        <h3>Holdings</h3>
+                        <div class="holdings-list" id="holdingsList">
+                            <p class="empty-state">No investments yet</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="main-panel">
+                    <div class="scenario-info">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h2 id="scenarioTitle" style="margin: 0;">
+                                Select a Historical Financial Period
+                                <span class="info-icon" data-tooltip="Choose a historical financial crisis to experience and make investment decisions based on that period's market conditions.">i</span>
+                            </h2>
+                            <button class="btn btn-exit" id="exitLessonBtn" style="display: none;">Exit Lesson</button>
+                        </div>
+                        <div class="date-display" id="dateDisplay"></div>
+                        <div class="day-counter" id="dayCounter"></div>
+                    </div>
+
+                    <div class="news-panel" id="newsPanel" style="display: none;">
+                        <div class="newspaper-container">
+                            <div class="newspaper" id="newspaper">
+                                <div class="newspaper-header">
+                                    <div class="newspaper-name" id="newspaperName">THE WALL STREET JOURNAL</div>
+                                    <div class="newspaper-date" id="newspaperDate"></div>
+                                </div>
+                                <div class="newspaper-headline" id="newspaperHeadline"></div>
+                                <div class="newspaper-tear"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="investment-panel" id="investmentPanel" style="display: none;">
+                        <h3>Investment Opportunities</h3>
+                        <div class="stocks-grid" id="stocksGrid"></div>
+                        <div class="investment-actions">
+                            <button class="btn btn-secondary" id="skipBtn">Continue to Next Day</button>
+                            <button class="btn btn-hint" id="hintBtn">Request AI Analysis</button>
+                        </div>
+                        <div class="hint-panel" id="hintPanel"></div>
+                    </div>
+
+                    <div class="period-selector" id="periodSelector">
+                        <div class="period-grid">
+                            <button class="period-btn" data-period="blackmonday">
+                                <!-- Image source: NPR/Getty Images - https://media.npr.org/assets/img/2017/10/18/gettyimages-827576994-0a423edc0bf5bfafaa3104ae0368ac9d9fc8f114.jpg -->
+                                <div class="period-image" style="background-image: url('https://media.npr.org/assets/img/2017/10/18/gettyimages-827576994-0a423edc0bf5bfafaa3104ae0368ac9d9fc8f114.jpg');"></div>
+                                <div class="period-info">Black Monday (1987)</div>
+                                <div class="period-summary">The Dow Jones Industrial Average plummeted over 22% in a single day, marking the largest one-day percentage decline in stock market history.</div>
+                            </button>
+                            <button class="period-btn" data-period="japan">
+                                <!-- Image source: Unsplash - https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=400 -->
+                                <div class="period-image" style="background-image: url('https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=400');"></div>
+                                <div class="period-info">Japanese Asset Bubble (1990)</div>
+                                <div class="period-summary">Japan's real estate and stock market bubble burst, leading to a "Lost Decade" of economic stagnation and deflation.</div>
+                            </button>
+                            <button class="period-btn" data-period="asian">
+                                <!-- Image source: Google Images - https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSN_mLwTBmrPKLlCL0C-qE_h1QgjaXyXi_fYA&s -->
+                                <div class="period-image" style="background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSN_mLwTBmrPKLlCL0C-qE_h1QgjaXyXi_fYA&s');"></div>
+                                <div class="period-info">Asian Financial Crisis (1997)</div>
+                                <div class="period-summary">A financial crisis that started in Thailand and spread across East Asia, causing massive currency devaluations and economic contractions.</div>
+                            </button>
+                            <button class="period-btn" data-period="dotcom">
+                                <!-- Image source: International Banker - https://internationalbanker.com/wp-content/uploads/2021/09/The-NASDAQ-Composite-Index-COMP.png -->
+                                <div class="period-image" style="background-image: url('https://internationalbanker.com/wp-content/uploads/2021/09/The-NASDAQ-Composite-Index-COMP.png');"></div>
+                                <div class="period-info">Dot Com Bubble (2000)</div>
+                                <div class="period-summary">The speculative bubble in internet-related companies burst, wiping out trillions in market value as overvalued tech stocks crashed.</div>
+                            </button>
+                            <button class="period-btn" data-period="911">
+                                <!-- Image source: Wikimedia Commons - https://upload.wikimedia.org/wikipedia/commons/0/04/Lights_of_Rockefeller_Center_during_sunset.jpg -->
+                                <div class="period-image" style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/0/04/Lights_of_Rockefeller_Center_during_sunset.jpg');"></div>
+                                <div class="period-info">September 11 Attacks (2001)</div>
+                                <div class="period-summary">The terrorist attacks caused global markets to plummet, with the NYSE closing for four days and stocks falling sharply upon reopening.</div>
+                            </button>
+                            <button class="period-btn" data-period="2008">
+                                <!-- Image source: CFR Education - https://education.cfr.org/sites/default/files/images/photo/2019/05/monetary-policy_great-recession_supporting_stock-exchange_760x380.jpg -->
+                                <div class="period-image" style="background-image: url('https://education.cfr.org/sites/default/files/images/photo/2019/05/monetary-policy_great-recession_supporting_stock-exchange_760x380.jpg');"></div>
+                                <div class="period-info">Financial Crisis (2008)</div>
+                                <div class="period-summary">The collapse of Lehman Brothers triggered a global financial crisis, causing massive bank failures and the worst recession since the Great Depression.</div>
+                            </button>
+                            <button class="period-btn" data-period="eurozone">
+                                <!-- Image source: CurrencyTransfer.com - https://www.currencytransfer.com/wp-content/uploads/2024/06/blog-post-image-eurozoneone-770x403.jpg -->
+                                <div class="period-image" style="background-image: url('https://www.currencytransfer.com/wp-content/uploads/2024/06/blog-post-image-eurozoneone-770x403.jpg');"></div>
+                                <div class="period-info">Eurozone Crisis (2011)</div>
+                                <div class="period-summary">Several European countries faced sovereign debt crises, threatening the stability of the euro and requiring massive bailouts.</div>
+                            </button>
+                            <button class="period-btn" data-period="covid">
+                                <!-- Image source: Science X Network - https://scx2.b-cdn.net/gfx/news/2020/thelikelihoo.jpg -->
+                                <div class="period-image" style="background-image: url('https://scx2.b-cdn.net/gfx/news/2020/thelikelihoo.jpg');"></div>
+                                <div class="period-info">COVID-19 Pandemic (2020)</div>
+                                <div class="period-summary">The global pandemic caused unprecedented market volatility, with the fastest bear market in history followed by a rapid recovery.</div>
+                            </button>
+                            <button class="period-btn" data-period="inflation">
+                                <!-- Image source: Unsplash - https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400 -->
+                                <div class="period-image" style="background-image: url('https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=400');"></div>
+                                <div class="period-info">Inflation Surge (2022)</div>
+                                <div class="period-summary">Rising inflation rates reached 40-year highs, prompting aggressive Federal Reserve interest rate hikes and causing significant market volatility.</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="results-panel" id="resultsPanel" style="display: none;">
+                        <h2>Final Results</h2>
+                        <div class="results-content" id="resultsContent"></div>
+                        <button class="btn btn-primary" id="restartBtn">Start New Period</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Classroom Code Entry Page -->
+        <div class="tab-content" id="classroomCodeEntry" style="display: none;">
+            <div class="classroom-code-container">
+                <div class="classroom-code-box">
+                    <h2>Enter Classroom Code</h2>
+                    <p class="classroom-code-subtitle">Enter the 4-character code from your instructor</p>
+                    <form id="classroomCodeForm">
+                        <input 
+                            type="text" 
+                            id="classroomCodeInput" 
+                            class="classroom-code-input" 
+                            placeholder="e.g., ACDE" 
+                            maxlength="4"
+                            autocomplete="off"
+                            style="text-transform: uppercase;"
+                        >
+                        <button type="submit" class="btn btn-primary btn-large">Enter Classroom</button>
+                    </form>
+                    <p class="classroom-code-error" id="classroomCodeError" style="display: none;"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Classroom Tab Content -->
+        <div class="tab-content" id="classroomTab" style="display: none;">
+            <div class="classroom-container">
+                <div class="classroom-header">
+                    <h2>Stock Market</h2>
+                    <div class="competition-info">
+                        <span id="competitionStatus">Market Times</span>
+                        <span id="competitionTime">6:30 AM - 1:00 PM PST</span>
+                    </div>
+                </div>
+
+                <div class="trending-stocks">
+                    <div class="trending-stocks-header">
+                        <h3>Trending Stocks</h3>
+                        <div class="daily-trending" id="dailyTrending">
+                            <!-- Daily trending stocks will load here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="classroom-main">
+                    <div class="classroom-portfolio-panel">
+                        <h2>Your Portfolio</h2>
+                        <div class="portfolio-summary">
+                            <div class="summary-item">
+                                <span class="summary-label">Cash Balance</span>
+                                <span class="summary-value" id="classroomCash">$10,000.00</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Portfolio Value</span>
+                                <span class="summary-value" id="classroomTotalValue">$10,000.00</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Gain/Loss</span>
+                                <span class="summary-value" id="classroomGainLoss">$0.00</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Rank</span>
+                                <span class="summary-value" id="classroomRank">#1</span>
+                            </div>
+                        </div>
+                        
+                        <div class="holdings-section">
+                            <h3>Your Positions</h3>
+                            <div class="holdings-list" id="classroomHoldingsList">
+                                <p class="empty-state">No positions yet</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="classroom-stocks-panel">
+                        <div class="stock-search-header">
+                            <h2>Search & Trade</h2>
+                            <div class="stock-search-bar">
+                                <input type="text" id="classroomStockSearch" placeholder="Enter Stock Symbol (AAPL, AMZN, LYFT, etc.)" class="search-input-large">
+                                <button class="btn btn-primary" id="searchStockBtn">Search</button>
+                            </div>
+                        </div>
+                        <div class="searched-stock" id="searchedStockContainer" style="display: none;">
+                            <!-- Searched stock will appear here -->
+                        </div>
+                    </div>
+
+                    <div class="classroom-leaderboard-panel">
+                        <h2>Leaderboard</h2>
+                        <div class="leaderboard-container" id="leaderboardContainer">
+                            <!-- Top 5 will be displayed here -->
+                        </div>
+                        <button class="btn btn-secondary" id="showMoreLeaderboard">Show More</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Leaderboard Ticker -->
+        <div class="leaderboard-ticker" id="leaderboardTicker">
+            <div class="ticker-content" id="tickerContent">
+                <!-- User balances will scroll here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Investment Modal -->
+    <div class="modal" id="investmentModal" style="display: none;">
+        <div class="modal-content">
+            <span class="modal-close" id="modalClose">&times;</span>
+            <h3 id="modalTitle">Invest in Stock</h3>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Stock Chart Modal -->
+    <div class="modal" id="stockChartModal" style="display: none;">
+        <div class="modal-content modal-large">
+            <span class="modal-close" id="stockChartClose">&times;</span>
+            <h3 id="stockChartTitle">Stock Chart</h3>
+            <canvas id="stockChartCanvas"></canvas>
+        </div>
+    </div>
+
+    <!-- AI Chatbot -->
+    <div class="ai-chatbot" id="aiChatbot" style="display: none;">
+        <div class="chatbot-header">
+            <h3>Rewind AI Assistant</h3>
+            <button class="chatbot-close" id="chatbotClose">&times;</button>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="chat-message bot-message">
+                <p>Hello! I'm the Rewind AI Assistant. Ask me anything about stocks and investing!</p>
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatbotInput" placeholder="Ask about stocks...">
+            <button id="chatbotSend">Send</button>
+        </div>
+    </div>
+
+    <!-- Student Portfolio Modal -->
+    <div class="modal" id="studentPortfolioModal" style="display: none;">
+        <div class="modal-content">
+            <span class="modal-close" id="studentPortfolioClose">&times;</span>
+            <h3 id="studentPortfolioTitle">Student Portfolio</h3>
+            <div class="modal-body" id="studentPortfolioBody"></div>
+        </div>
+    </div>
+
+    <!-- Full Leaderboard Modal -->
+    <div class="modal" id="fullLeaderboardModal" style="display: none;">
+        <div class="modal-content modal-large">
+            <span class="modal-close" id="fullLeaderboardClose">&times;</span>
+            <h3>Full Leaderboard</h3>
+            <div class="modal-body" id="fullLeaderboardBody"></div>
+        </div>
+    </div>
+
+    <!-- Sign Up Modal -->
+    <div class="modal" id="signupModal" style="display: none;">
+        <div class="modal-content">
+            <span class="modal-close" id="signupClose">&times;</span>
+            <h2>Sign Up</h2>
+            <div class="modal-body">
+                <form id="signupForm">
+                    <div class="form-group">
+                        <label for="signupFirstName">First Name</label>
+                        <input type="text" id="signupFirstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupLastName">Last Name</label>
+                        <input type="text" id="signupLastName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupEmail">Email</label>
+                        <input type="email" id="signupEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Sign Up</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign In Modal -->
+    <div class="modal" id="signinModal" style="display: none;">
+        <div class="modal-content">
+            <span class="modal-close" id="signinClose">&times;</span>
+            <h2>Sign In</h2>
+            <div class="modal-body">
+                <form id="signinForm">
+                    <div class="form-group">
+                        <label for="signinEmail">Email</label>
+                        <input type="email" id="signinEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signinPassword">Password</label>
+                        <input type="password" id="signinPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Sign In</button>
+                </form>
+                <p class="signup-link">Don't have an account? <a href="#" id="signupLink">Sign up</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="stockApi.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
