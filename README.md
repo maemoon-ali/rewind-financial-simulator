@@ -4,13 +4,13 @@ An interactive educational website that teaches investment strategies by simulat
 
 ## Features
 
-- 📈 **Interactive Investment Simulation**: Start with $10,000 and make investment decisions during historical crises
-- 📰 **Historical News Headlines**: Experience actual news headlines from major publications in a newspaper format
-- 💡 **AI Assistant Hints**: Get guidance on investment decisions
-- 📊 **Portfolio Tracking**: Real-time tracking with individual investment slots for buy/sell actions
-- 📉 **Market Charts**: Visual representation of market trends using Chart.js
-- 🎨 **Black & White Theme**: Professional design with optional light theme toggle
-- 🎯 **Educational**: Learn from historical market behavior across 9 major financial periods
+- **Interactive Investment Simulation**: Start with $10,000 and make investment decisions during historical crises
+- **Historical News Headlines**: Experience actual news headlines from major publications in a newspaper format
+- **AI Assistant Hints**: Get guidance on investment decisions
+- **Portfolio Tracking**: Real-time tracking with individual investment slots for buy/sell actions
+- **Market Charts**: Visual representation of market trends using Chart.js
+- **Black & White Theme**: Professional design with optional light theme toggle
+- **Educational**: Learn from historical market behavior across 9 major financial periods
 
 ## Historical Periods
 
